@@ -1,6 +1,6 @@
 // Lagrer appen på telefonen så den virker uten nett.
-// Øk versjonsnummeret når filene endres, så telefonen henter de nye.
-const CACHE = 'tempokalk-v1';
+// Henter alltid nyeste versjon når det er nett, og bruker lagret kopi ellers.
+const CACHE = 'tempokalk-v2';
 const FILES = ['./', 'index.html', 'calc.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -17,5 +17,13 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
+  e.respondWith(
+    fetch(e.request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, copy));
+        return res;
+      })
+      .catch(() => caches.match(e.request))
+  );
 });

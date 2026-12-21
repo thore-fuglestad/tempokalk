@@ -17,4 +17,4 @@ En enkel tempokalkulator for løping, laget for å installeres på mobilen.
 - `index.html`: siden og oppførselen.
 - `calc.js`: utregningene.
 - `manifest.json` og `icons/`: gjør at den kan installeres som en app.
-- `sw.js`: lagrer appen på telefonen så den virker uten nett. Øk versjonen i `CACHE` når du endrer filer.
+- `sw.js`: lagrer appen på telefonen så den virker uten nett. Den henter alltid nyeste versjon når telefonen har nett.
