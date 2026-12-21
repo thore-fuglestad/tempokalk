@@ -32,15 +32,15 @@
   header {
     background: var(--ink);
     color: #fff;
-    padding: 18px 20px 16px;
+    padding: 12px 20px 10px;
   }
   header h1 { margin: 0; font-size: 22px; letter-spacing: .2px; }
   header p { margin: 4px 0 0; font-size: 14px; opacity: .75; }
-  main { max-width: 520px; margin: 0 auto; padding: 16px; }
+  main { max-width: 520px; margin: 0 auto; padding: 12px; }
 
   .tabs {
     display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
-    background: var(--line); border-radius: 12px; padding: 4px; margin-bottom: 16px;
+    background: var(--line); border-radius: 12px; padding: 4px; margin-bottom: 10px;
   }
   .tabs button {
     border: 0; background: transparent; padding: 10px 8px; border-radius: 9px;
@@ -48,8 +48,8 @@
   }
   .tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(20,33,61,.12); }
 
-  .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(20,33,61,.06); }
-  .label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+  .card { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(20,33,61,.06); }
+  .label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips button {
@@ -76,17 +76,17 @@
 
   /* Rullehjul: 5 rader synlige, midterste rad er valgt verdi */
   .fields { align-items: flex-start; }
-  .sep { padding-bottom: 0; padding-top: 82px; }
-  .field { position: relative; --row: 40px; }
+  .sep { padding-bottom: 0; padding-top: calc(var(--row) + 2px); --row: 38px; }
+  .field { position: relative; --row: 38px; }
   .wheel {
-    height: calc(var(--row) * 5);
+    height: calc(var(--row) * 3);
     overflow-y: scroll;
     scroll-snap-type: y mandatory;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    padding: calc(var(--row) * 2) 0;
-    -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
-            mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+    padding: var(--row) 0;
+    -webkit-mask-image: linear-gradient(rgba(0,0,0,.25), #000 30%, #000 70%, rgba(0,0,0,.25));
+            mask-image: linear-gradient(rgba(0,0,0,.25), #000 30%, #000 70%, rgba(0,0,0,.25));
     touch-action: pan-y;
     cursor: ns-resize;
   }
@@ -99,20 +99,20 @@
   }
   .wheel div.sel { font-size: 28px; font-weight: 700; color: var(--ink); }
   .field::before {
-    content: ""; position: absolute; left: 0; right: 0; top: calc(var(--row) * 2);
+    content: ""; position: absolute; left: 0; right: 0; top: var(--row);
     height: var(--row); border-radius: 10px; background: var(--soft);
     border: 1.5px solid #ffd2bb; pointer-events: none; z-index: -1;
   }
   .field { z-index: 0; }
   input.wheel-edit {
-    position: absolute; left: 0; top: calc(var(--row) * 2); height: var(--row);
+    position: absolute; left: 0; top: var(--row); height: var(--row);
     padding: 0; font-size: 26px; opacity: 0; pointer-events: none;
   }
   .field.editing input.wheel-edit { opacity: 1; pointer-events: auto; }
-  .hint { text-align: center; font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  .hint { text-align: center; font-size: 12px; color: var(--muted); margin: 4px 0 0; }
 
-  .result { background: var(--ink); color: #fff; text-align: center; padding: 20px 16px; }
-  .result .big { font-size: 48px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .result { background: var(--ink); color: #fff; text-align: center; padding: 14px 16px; }
+  .result .big { font-size: 44px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .result .unit { font-size: 18px; font-weight: 500; opacity: .8; }
   .result .sub { margin-top: 8px; font-size: 15px; opacity: .8; }
   .result .empty { font-size: 16px; opacity: .75; padding: 14px 0; }
