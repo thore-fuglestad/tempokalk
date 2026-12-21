@@ -1,4 +1,4 @@
-# Tempokalk
+# Tempokalkulator
 
 En enkel tempokalkulator for løping, laget for å installeres på mobilen.
 
