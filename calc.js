@@ -1,4 +1,5 @@
-// Utregninger for Tempokalk. Ingen avhengigheter til siden, så de kan testes alene.
+// Brukes ikke lenger: utregningene ligger nå i index.html. Filen beholdes en stund
+// så eldre lagrede kopier av siden på telefoner fortsatt virker. Kan slettes senere.
 (function (root) {
   function num(v) {
     const n = Number(v);
