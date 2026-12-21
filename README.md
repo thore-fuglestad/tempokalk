@@ -1,0 +1,20 @@
+# Tempokalk
+
+En enkel tempokalkulator for løping, laget for å installeres på mobilen.
+
+- **Mål → tempo:** Velg distanse og måltid, og se hvilket tempo (min/km) du må holde. Eksempel: 5 km på 30 min gir 6:00 /km.
+- **Tempo → tid:** Skriv inn tempo, og se sluttiden på distansen.
+- Passeringstider for hver kilometer.
+- Husker det du sist skrev inn, og virker uten nett når den er installert.
+
+## Installere på Android
+
+1. Åpne nettsiden i Chrome på telefonen.
+2. Trykk på menyen (⋮) og velg **Installer app** eller **Legg til på startsiden**.
+
+## Filer
+
+- `index.html`: siden og oppførselen.
+- `calc.js`: utregningene.
+- `manifest.json` og `icons/`: gjør at den kan installeres som en app.
+- `sw.js`: lagrer appen på telefonen så den virker uten nett. Øk versjonen i `CACHE` når du endrer filer.
