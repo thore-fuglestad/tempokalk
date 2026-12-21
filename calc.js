@@ -35,16 +35,42 @@
     return String(Math.round(km * 1000) / 1000).replace('.', ',');
   }
 
-  // Passeringstid for hver hele km, pluss målgang.
+  // Navn på kjente distanser, ellers "x km".
+  function distanceName(km) {
+    if (Math.abs(km - 21.0975) < 1e-6) return 'Halvmaraton';
+    if (Math.abs(km - 42.195) < 1e-6) return 'Maraton';
+    return formatKm(km) + ' km';
+  }
+
+  // Passeringstider: hver km, eller hver 5. km på distanser over 15 km. Pluss målgang.
   function splits(km, secPerKm) {
     if (!(km > 0) || !(secPerKm > 0)) return [];
+    const step = km > 15 ? 5 : 1;
     const rows = [];
-    for (let k = 1; k < km - 1e-9; k++) rows.push({ km: k, sec: k * secPerKm });
+    for (let k = step; k < km - 1e-9; k += step) rows.push({ km: k, sec: k * secPerKm });
     rows.push({ km, sec: km * secPerKm });
     return rows;
   }
 
-  const api = { num, toSeconds, formatTime, formatPace, formatSpeed, formatKm, splits };
+  // Tredemølle: hastigheter rundt tempoet, i steg på 0,5 km/t.
+  function treadmill(secPerKm) {
+    if (!(secPerKm > 0)) return [];
+    const mid = Math.round((3600 / secPerKm) * 2) / 2;
+    const rows = [];
+    for (let d = -1; d <= 1.001; d += 0.5) {
+      const speed = Math.round((mid + d) * 10) / 10;
+      if (speed > 0) rows.push({ speed, pace: 3600 / speed });
+    }
+    return rows;
+  }
+
+  // Løpsprognose med Riegels formel: T2 = T1 * (D2 / D1)^1.06
+  function predict(sec, fromKm, toKm) {
+    if (!(sec > 0) || !(fromKm > 0) || !(toKm > 0)) return 0;
+    return sec * Math.pow(toKm / fromKm, 1.06);
+  }
+
+  const api = { num, toSeconds, formatTime, formatPace, formatSpeed, formatKm, distanceName, splits, treadmill, predict };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Tempo = api;
 })(this);

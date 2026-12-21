@@ -1,6 +1,6 @@
 // Lagrer appen på telefonen så den virker uten nett.
 // Henter alltid nyeste versjon når det er nett, og bruker lagret kopi ellers.
-const CACHE = 'tempokalk-v2';
+const CACHE = 'tempokalk-v3';
 const FILES = ['./', 'index.html', 'calc.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

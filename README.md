@@ -4,7 +4,9 @@ En enkel tempokalkulator for løping, laget for å installeres på mobilen.
 
 - **Mål → tempo:** Velg distanse og måltid, og se hvilket tempo (min/km) du må holde. Eksempel: 5 km på 30 min gir 6:00 /km.
 - **Tempo → tid:** Skriv inn tempo, og se sluttiden på distansen.
-- Passeringstider for hver kilometer.
+- **Tredemølle:** hvilken hastighet (km/t) mølla skal stå på for tempoet ditt.
+- **Prognose:** hva du kan klare på andre distanser, ut fra en tid du har løpt (Riegels formel).
+- Passeringstider for hver km, eller hver 5. km på lange løp.
 - Husker det du sist skrev inn, og virker uten nett når den er installert.
 
 ## Installere på Android

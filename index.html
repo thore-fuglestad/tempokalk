@@ -39,12 +39,12 @@
   main { max-width: 520px; margin: 0 auto; padding: 12px; }
 
   .tabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;
     background: var(--line); border-radius: 12px; padding: 4px; margin-bottom: 10px;
   }
   .tabs button {
-    border: 0; background: transparent; padding: 10px 8px; border-radius: 9px;
-    font: inherit; font-size: 15px; font-weight: 600; color: var(--muted);
+    border: 0; background: transparent; padding: 10px 4px; border-radius: 9px;
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--muted);
   }
   .tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(20,33,61,.12); }
 
@@ -121,7 +121,16 @@
   th, td { padding: 9px 4px; text-align: right; border-bottom: 1px solid var(--line); font-size: 15px; }
   th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
   th:first-child, td:first-child { text-align: left; }
-  tr:last-child td { border-bottom: 0; font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  #splits tr:last-child td { font-weight: 700; }
+  tr.now td { font-weight: 700; color: #b8430f; }
+  .lead { font-size: 15px; margin: 0 0 6px; }
+  .lead b { font-size: 20px; }
+  .result table { text-align: left; }
+  .result th { color: rgba(255,255,255,.6); }
+  .result td { border-color: rgba(255,255,255,.15); color: #fff; }
+  .result tr.now td { color: #ffb48a; }
+  .note { font-size: 12px; color: var(--muted); margin: 0 0 10px; text-align: center; }
 
   .hidden { display: none; }
   footer { text-align: center; font-size: 12px; color: var(--muted); padding: 8px 0 24px; }
@@ -137,10 +146,11 @@
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-goal" aria-selected="true" aria-controls="panel-goal">Mål → tempo</button>
     <button role="tab" id="tab-pace" aria-selected="false" aria-controls="panel-pace">Tempo → tid</button>
+    <button role="tab" id="tab-pred" aria-selected="false" aria-controls="panel-pred">Prognose</button>
   </div>
 
   <section class="card">
-    <span class="label">Distanse</span>
+    <span class="label" id="distLabel">Distanse</span>
     <div class="chips" id="chips">
       <button data-km="5">5 km</button>
       <button data-km="10">10 km</button>
@@ -184,6 +194,32 @@
     <section class="card result" id="paceResult" aria-live="polite"></section>
   </div>
 
+  <!-- Prognose -->
+  <div id="panel-pred" role="tabpanel" aria-labelledby="tab-pred" class="hidden">
+    <section class="card">
+      <span class="label">Tiden du løp</span>
+      <div class="fields">
+        <div class="field"><div class="wheel" data-for="rh" data-max="9"></div><input type="number" id="rh" class="wheel-edit" inputmode="numeric" min="0" max="9" placeholder="0" aria-label="timer"><small>timer</small></div>
+        <span class="sep">:</span>
+        <div class="field"><div class="wheel" data-for="rm" data-max="59"></div><input type="number" id="rm" class="wheel-edit" inputmode="numeric" min="0" max="59" placeholder="00" aria-label="min"><small>min</small></div>
+        <span class="sep">:</span>
+        <div class="field"><div class="wheel" data-for="rs" data-max="59"></div><input type="number" id="rs" class="wheel-edit" inputmode="numeric" min="0" max="59" placeholder="00" aria-label="sek"><small>sek</small></div>
+      </div>
+      <p class="hint">Rull, eller trykk på tallet for å skrive det inn</p>
+    </section>
+    <section class="card result" id="predResult" aria-live="polite"></section>
+    <p class="note">Prognosen bruker Riegels formel og forutsetter at du har trent for distansen. Lange løp blir ofte litt tregere enn beregnet.</p>
+  </div>
+
+  <section class="card hidden" id="millCard">
+    <span class="label">Tredemølle</span>
+    <p class="lead" id="millLead"></p>
+    <table>
+      <thead><tr><th>Hastighet</th><th>Tempo</th></tr></thead>
+      <tbody id="mill"></tbody>
+    </table>
+  </section>
+
   <section class="card hidden" id="splitsCard">
     <span class="label">Passeringstider</span>
     <table>
@@ -200,7 +236,7 @@
   const $ = (id) => document.getElementById(id);
   const KEY = 'tempokalk';
   const state = Object.assign(
-    { mode: 'goal', km: '5', customKm: '', gh: '', gm: '30', gs: '', pm: '6', ps: '' },
+    { mode: 'goal', km: '5', customKm: '', gh: '', gm: '30', gs: '', pm: '6', ps: '', rh: '', rm: '30', rs: '' },
     JSON.parse(localStorage.getItem(KEY) || '{}')
   );
 
@@ -216,25 +252,66 @@
     $('custom').classList.toggle('show', state.km === 'custom');
   }
 
+  const MODES = ['goal', 'pace', 'pred'];
   function renderTabs() {
-    const goal = state.mode === 'goal';
-    $('tab-goal').setAttribute('aria-selected', String(goal));
-    $('tab-pace').setAttribute('aria-selected', String(!goal));
-    $('panel-goal').classList.toggle('hidden', !goal);
-    $('panel-pace').classList.toggle('hidden', goal);
+    MODES.forEach((m) => {
+      $('tab-' + m).setAttribute('aria-selected', String(state.mode === m));
+      $('panel-' + m).classList.toggle('hidden', state.mode !== m);
+    });
+    $('distLabel').textContent = state.mode === 'pred' ? 'Distansen du løp' : 'Distanse';
   }
 
   function renderSplits(km, paceSec) {
     const rows = Tempo.splits(km, paceSec);
     $('splitsCard').classList.toggle('hidden', rows.length === 0);
     $('splits').innerHTML = rows
-      .map((r) => `<tr><td>${Tempo.formatKm(r.km)} km</td><td>${Tempo.formatTime(r.sec)}</td></tr>`)
+      .map((r, i) => `<tr><td>${i === rows.length - 1 ? 'Mål · ' + Tempo.distanceName(r.km) : Tempo.formatKm(r.km) + ' km'}</td><td>${Tempo.formatTime(r.sec)}</td></tr>`)
       .join('');
+  }
+
+  function renderMill(paceSec) {
+    const rows = Tempo.treadmill(paceSec);
+    $('millCard').classList.toggle('hidden', rows.length === 0);
+    if (!rows.length) return;
+    const exact = (3600 / paceSec).toFixed(1).replace('.', ',');
+    $('millLead').innerHTML = `Still mølla på <b>${exact} km/t</b>`;
+    $('mill').innerHTML = rows
+      .map((r) => `<tr class="${r.speed.toFixed(1).replace('.', ',') === exact ? 'now' : ''}"><td>${r.speed.toFixed(1).replace('.', ',')} km/t</td><td>${Tempo.formatPace(r.pace)} /km</td></tr>`)
+      .join('');
+  }
+
+  const RACES = [5, 10, 21.0975, 42.195];
+  function renderPrediction(km) {
+    const total = Tempo.toSeconds(state.rh, state.rm, state.rs);
+    if (!(km > 0) || !(total > 0)) {
+      $('predResult').innerHTML = '<div class="empty">Velg distansen du løp og tiden din</div>';
+      return;
+    }
+    const list = RACES.slice();
+    if (!list.some((d) => Math.abs(d - km) < 1e-6)) list.push(km);
+    list.sort((a, b) => a - b);
+    $('predResult').innerHTML =
+      '<table><thead><tr><th>Distanse</th><th>Tid</th><th>Tempo</th></tr></thead><tbody>' +
+      list.map((d) => {
+        const t = Tempo.predict(total, km, d);
+        const mine = Math.abs(d - km) < 1e-6;
+        return `<tr class="${mine ? 'now' : ''}"><td>${Tempo.distanceName(d)}${mine ? ' (din tid)' : ''}</td>` +
+          `<td>${Tempo.formatTime(t)}</td><td>${Tempo.formatPace(t / d)}</td></tr>`;
+      }).join('') +
+      '</tbody></table>';
   }
 
   function calculate() {
     const km = distanceKm();
-    const kmText = km > 0 ? Tempo.formatKm(km) + ' km' : '';
+    const kmText = km > 0 ? Tempo.distanceName(km) : '';
+
+    if (state.mode === 'pred') {
+      renderPrediction(km);
+      renderSplits(0, 0);
+      renderMill(0);
+      localStorage.setItem(KEY, JSON.stringify(state));
+      return;
+    }
 
     if (state.mode === 'goal') {
       const total = Tempo.toSeconds(state.gh, state.gm, state.gs);
@@ -244,9 +321,11 @@
           `<div class="big">${Tempo.formatPace(pace)} <span class="unit">/km</span></div>` +
           `<div class="sub">${Tempo.formatSpeed(km, total)} km/t · ${kmText} på ${Tempo.formatTime(total)}</div>`;
         renderSplits(km, pace);
+        renderMill(pace);
       } else {
         $('goalResult').innerHTML = '<div class="empty">Velg distanse og skriv inn måltid</div>';
         renderSplits(0, 0);
+        renderMill(0);
       }
     } else {
       const pace = Tempo.toSeconds(0, state.pm, state.ps);
@@ -256,16 +335,18 @@
           `<div class="big">${Tempo.formatTime(total)}</div>` +
           `<div class="sub">${kmText} på ${Tempo.formatPace(pace)} /km · ${Tempo.formatSpeed(km, total)} km/t</div>`;
         renderSplits(km, pace);
+        renderMill(pace);
       } else {
         $('paceResult').innerHTML = '<div class="empty">Velg distanse og skriv inn tempo</div>';
         renderSplits(0, 0);
+        renderMill(0);
       }
     }
     localStorage.setItem(KEY, JSON.stringify(state));
   }
 
   // Fyll inn lagrede verdier
-  ['gh', 'gm', 'gs', 'pm', 'ps', 'customKm'].forEach((id) => {
+  ['gh', 'gm', 'gs', 'pm', 'ps', 'rh', 'rm', 'rs', 'customKm'].forEach((id) => {
     $(id).value = state[id];
     $(id).addEventListener('input', (e) => { state[id] = e.target.value; calculate(); });
     $(id).addEventListener('focus', (e) => e.target.select());
@@ -355,6 +436,7 @@
 
   $('tab-goal').addEventListener('click', () => { state.mode = 'goal'; renderTabs(); syncWheels(); calculate(); });
   $('tab-pace').addEventListener('click', () => { state.mode = 'pace'; renderTabs(); syncWheels(); calculate(); });
+  $('tab-pred').addEventListener('click', () => { state.mode = 'pred'; renderTabs(); syncWheels(); calculate(); });
 
   renderChips();
   renderTabs();
