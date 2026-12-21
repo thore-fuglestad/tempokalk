@@ -7,6 +7,7 @@ En enkel tempokalkulator for løping, laget for å installeres på mobilen.
 - **Tredemølle:** hvilken hastighet (km/t) mølla skal stå på for tempoet ditt.
 - **Prognose:** hva du kan klare på andre distanser, ut fra en tid du har løpt (Riegels formel).
 - Passeringstider for hver km, eller hver 5. km på lange løp.
+- Hver distanse husker sin egen tid. En ny distanse starter med samme tempo som du hadde.
 - Husker det du sist skrev inn, og virker uten nett når den er installert.
 
 ## Installere på Android

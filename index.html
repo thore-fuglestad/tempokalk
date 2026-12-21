@@ -313,7 +313,7 @@
   const $ = (id) => document.getElementById(id);
   const KEY = 'tempokalk';
   const state = Object.assign(
-    { mode: 'goal', km: '5', customKm: '', gh: '', gm: '30', gs: '', pm: '6', ps: '', rh: '', rm: '30', rs: '' },
+    { mode: 'goal', km: '5', customKm: '', gh: '', gm: '30', gs: '', pm: '6', ps: '', rh: '', rm: '30', rs: '', times: { goal: {}, pred: {} } },
     JSON.parse(localStorage.getItem(KEY) || '{}')
   );
 
@@ -502,10 +502,46 @@
     requestAnimationFrame(() => Object.keys(wheels).forEach((id) => wheels[id](state[id])));
   }
 
+  // Hver distanse husker sin egen tid, både for måltid (g) og prognose (r).
+  // En distanse som ikke er brukt før, får en tid med samme tempo som forrige.
+  const TIME_SETS = { goal: ['gh', 'gm', 'gs'], pred: ['rh', 'rm', 'rs'] };
+
+  function splitTime(sec) {
+    const t = Math.round(sec);
+    const h = Math.min(9, Math.floor(t / 3600));
+    const m = Math.floor((t % 3600) / 60);
+    const sc = t % 60;
+    return [h, m, sc].map((v) => (v ? String(v) : ''));
+  }
+
+  function switchDistance(newKey) {
+    const oldKey = state.km;
+    if (newKey === oldKey) return;
+    const oldKm = distanceKm();
+    if (!state.times) state.times = { goal: {}, pred: {} };
+    state.km = newKey;
+    const newKm = distanceKm();
+    Object.keys(TIME_SETS).forEach((set) => {
+      const ids = TIME_SETS[set];
+      const store = state.times[set] || (state.times[set] = {});
+      store[oldKey] = ids.map((id) => state[id]);
+      let next = store[newKey];
+      if (!next) {
+        const total = Tempo.toSeconds(state[ids[0]], state[ids[1]], state[ids[2]]);
+        if (total > 0 && oldKm > 0 && newKm > 0) next = splitTime((total / oldKm) * newKm);
+      }
+      if (next) ids.forEach((id, i) => {
+        state[id] = next[i];
+        $(id).value = next[i];
+        if (wheels[id]) wheels[id](next[i]);
+      });
+    });
+  }
+
   $('chips').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    state.km = b.dataset.km;
+    switchDistance(b.dataset.km);
     renderChips();
     if (state.km === 'custom') $('customKm').focus();
     calculate();
